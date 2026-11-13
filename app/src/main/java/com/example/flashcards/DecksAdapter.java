@@ -69,8 +69,11 @@ public class DecksAdapter extends RecyclerView.Adapter<DecksAdapter.ListItemHold
         holder.txtDeckTitle.setText(deckList.get(position).getTitle());
 
         holder.btnRunDeck.setOnClickListener(v -> {
+            //read position at click time — rows shift after a delete without rebinding
+            int pos = holder.getAdapterPosition();
+            if (pos == RecyclerView.NO_POSITION) return;
             Intent intent = new Intent(v.getContext(), ViewDeckActivity.class);
-            intent.putExtra("DECK", deckList.get(position));
+            intent.putExtra("DECK", deckList.get(pos));
             v.getContext().startActivity(intent);
         });
 
