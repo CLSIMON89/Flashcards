@@ -4,7 +4,6 @@ import android.app.Activity;
 import android.app.Dialog;
 import android.content.Context;
 import android.content.Intent;
-import android.os.Build;
 import android.os.Bundle;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
@@ -17,6 +16,7 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.IntentCompat;
 import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -59,11 +59,9 @@ public class CreateDeckActivity extends AppCompatActivity {
         deckTitle = findViewById(R.id.etxtDeckTitle);
 
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            tempDeck = myIntent.getSerializableExtra("DECK", Deck.class);
-            if(tempDeck == null){
-                tempDeck = new Deck("", new ArrayList<>());
-            }
+        tempDeck = IntentCompat.getSerializableExtra(myIntent, "DECK", Deck.class);
+        if(tempDeck == null){
+            tempDeck = new Deck("", new ArrayList<>());
         }
 
         cardAdapter = new CardAdapter(tempDeck.getFlashcards(), () -> {

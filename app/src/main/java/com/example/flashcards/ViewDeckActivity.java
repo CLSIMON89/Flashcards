@@ -7,7 +7,6 @@ import android.animation.AnimatorSet;
 import android.annotation.SuppressLint;
 import android.app.Dialog;
 import android.content.Intent;
-import android.os.Build;
 import android.os.Bundle;
 import android.util.DisplayMetrics;
 import android.view.MotionEvent;
@@ -17,10 +16,12 @@ import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.Switch;
 import android.widget.TextView;
+import android.widget.Toast;
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.cardview.widget.CardView;
+import androidx.core.content.IntentCompat;
 
 public class ViewDeckActivity extends AppCompatActivity {
 
@@ -52,8 +53,12 @@ public class ViewDeckActivity extends AppCompatActivity {
 
         Intent myIntent = getIntent();
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            myDeck = myIntent.getSerializableExtra("DECK",Deck.class);
+        myDeck = IntentCompat.getSerializableExtra(myIntent, "DECK", Deck.class);
+        //nothing to show — bail out before any card lookup
+        if (myDeck == null || myDeck.getDeckSize() == 0) {
+            Toast.makeText(this, "This deck has no cards yet.", Toast.LENGTH_SHORT).show();
+            finish();
+            return;
         }
 
         //restore card position on rotation

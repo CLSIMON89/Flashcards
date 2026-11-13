@@ -3,7 +3,6 @@ package com.example.flashcards;
 import android.app.Activity;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.os.Build;
 import android.os.Bundle;
 import android.view.MenuItem;
 import android.view.View;
@@ -15,6 +14,7 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.IntentCompat;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -73,8 +73,10 @@ public class MainActivity extends AppCompatActivity {
 
                         if (result.getResultCode() == Activity.RESULT_OK) {
                             Intent data = result.getData();
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                                deckList.add(data.getSerializableExtra("NEW_DECK", Deck.class));
+                            Deck newDeck = data == null ? null
+                                    : IntentCompat.getSerializableExtra(data, "NEW_DECK", Deck.class);
+                            if (newDeck != null) {
+                                deckList.add(newDeck);
                                 editor.putString("deckList", gson.toJson(deckList));
                                 editor.commit();
                             }
@@ -90,7 +92,6 @@ public class MainActivity extends AppCompatActivity {
             public void onClick(View v) {
                 // Switch to CreateDeckActivity
                 Intent intent = new Intent(MainActivity.this, CreateDeckActivity.class);
-                intent.putExtra("DECK", true);
                 //Launch activity to get result
                 someActivityResultLauncher.launch(intent);
             }

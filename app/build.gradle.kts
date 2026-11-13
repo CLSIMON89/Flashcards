@@ -34,6 +34,8 @@ dependencies {
     implementation(libs.material)
     implementation(libs.activity)
     implementation(libs.constraintlayout)
+    // IntentCompat.getSerializableExtra needs core 1.13.0+; only 1.9.0 resolves transitively
+    implementation(libs.core)
     implementation("com.google.code.gson:gson:2.10.1")
     testImplementation(libs.junit)
     androidTestImplementation(libs.ext.junit)

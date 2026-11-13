@@ -3,7 +3,6 @@ package com.example.flashcards;
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.Intent;
-import android.os.Build;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -18,6 +17,7 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.ActivityResultRegistry;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
+import androidx.core.content.IntentCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
@@ -40,8 +40,11 @@ public class DecksAdapter extends RecyclerView.Adapter<DecksAdapter.ListItemHold
                     public void onActivityResult(ActivityResult result) {
                         if (result.getResultCode() == Activity.RESULT_OK) {
                             Intent data = result.getData();
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                                deckList.set(data.getIntExtra("DECK_INDEX", 0), data.getSerializableExtra("NEW_DECK", Deck.class));
+                            Deck editedDeck = data == null ? null
+                                    : IntentCompat.getSerializableExtra(data, "NEW_DECK", Deck.class);
+                            int index = data == null ? -1 : data.getIntExtra("DECK_INDEX", -1);
+                            if (editedDeck != null && index >= 0 && index < deckList.size()) {
+                                deckList.set(index, editedDeck);
                             }
                             saveDecks.run();
                             DecksAdapter.this.notifyDataSetChanged();
