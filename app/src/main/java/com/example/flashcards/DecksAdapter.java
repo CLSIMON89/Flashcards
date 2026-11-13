@@ -68,6 +68,11 @@ public class DecksAdapter extends RecyclerView.Adapter<DecksAdapter.ListItemHold
 
         holder.txtDeckTitle.setText(deckList.get(position).getTitle());
 
+        //empty decks can be saved as drafts but not played
+        boolean hasCards = deckList.get(position).getDeckSize() > 0;
+        holder.btnRunDeck.setEnabled(hasCards);
+        holder.btnRunDeck.setAlpha(hasCards ? 1f : 0.4f);
+
         holder.btnRunDeck.setOnClickListener(v -> {
             //read position at click time — rows shift after a delete without rebinding
             int pos = holder.getAdapterPosition();
