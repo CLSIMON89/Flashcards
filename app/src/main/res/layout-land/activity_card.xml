@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/white_blue"
+    tools:context=".MainActivity">
+
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbar"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:background="#003549"
+        android:minHeight="?attr/actionBarSize"
+        android:theme="?attr/actionBarTheme"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:menu="@menu/slide_menu"
+        app:title="@string/app_name"
+        app:titleTextColor="@color/white" />
+
+    <androidx.cardview.widget.CardView
+        android:id="@+id/cardBack"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginStart="3dp"
+        android:layout_marginTop="6dp"
+        android:layout_marginEnd="3dp"
+        android:layout_marginBottom="6dp"
+        android:fadingEdge="none"
+        android:visibility="visible"
+        app:cardElevation="0dp"
+        app:layout_constraintBottom_toTopOf="@+id/buttonHolder"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/toolbar">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/txtAnswerLabel"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:background="@color/dark_teal"
+                android:text="Answer"
+                android:textAlignment="center"
+                android:textAllCaps="true"
+                android:textColor="@color/white"
+                android:textSize="24sp" />
+
+            <TextView
+                android:id="@+id/txtAnswerContents"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_margin="10dp"
+                android:background="@color/white"
+                android:gravity="center"
+                android:paddingVertical="30dp"
+                android:text="42!"
+                android:textColor="@color/black"
+                android:textSize="20sp"
+                android:textStyle="bold|italic" />
+        </LinearLayout>
+
+    </androidx.cardview.widget.CardView>
+
+    <androidx.cardview.widget.CardView
+        android:id="@+id/cardFront"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginStart="3dp"
+        android:layout_marginTop="6dp"
+        android:layout_marginEnd="3dp"
+        android:layout_marginBottom="6dp"
+        android:fadingEdge="none"
+        app:cardElevation="0dp"
+        app:layout_constraintBottom_toTopOf="@+id/buttonHolder"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/toolbar">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/txtQuestionLabel"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:background="@color/dark_teal"
+                android:gravity="center"
+                android:text="Question (1 / 10)"
+                android:textAllCaps="true"
+                android:textColor="@color/white"
+                android:textSize="24sp" />
+
+            <TextView
+                android:id="@+id/txtQuestionContents"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_margin="10dp"
+                android:background="@color/white"
+                android:gravity="center"
+                android:paddingVertical="30dp"
+                android:text="What is the meaning of life, the universe and everything?"
+                android:textAlignment="gravity"
+                android:textColor="@color/black"
+                android:textSize="20sp"
+                android:textStyle="bold|italic" />
+
+        </LinearLayout>
+
+    </androidx.cardview.widget.CardView>
+
+    <LinearLayout
+        android:id="@+id/buttonHolder"
+        android:layout_width="0dp"
+        android:layout_height="75dp"
+        android:background="@color/dark_teal"
+        android:gravity="center"
+        android:orientation="horizontal"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <ImageButton
+            android:id="@+id/btnPrevious"
+            style="@style/AppButtonStyle"
+            android:layout_width="75dp"
+            android:layout_height="50dp"
+            android:layout_margin="5dp"
+            android:background="@drawable/circle_button"
+            android:src="@android:drawable/ic_media_play" />
+
+        <ImageButton
+            android:id="@+id/btnNext"
+            style="@style/AppButtonStyle"
+            android:layout_width="75dp"
+            android:layout_height="50dp"
+            android:layout_margin="5dp"
+            android:background="@drawable/circle_button"
+            android:backgroundTint="@color/light_blue"
+            android:src="@android:drawable/ic_media_pause" />
+
+        <ImageButton
+            android:id="@+id/btnQuit"
+            android:layout_width="75dp"
+            android:layout_height="50dp"
+            android:layout_margin="5dp"
+            android:background="@drawable/circle_button"
+            android:backgroundTint="@color/light_blue"
+            android:src="@android:drawable/ic_menu_revert" />
+    </LinearLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

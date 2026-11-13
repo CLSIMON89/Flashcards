@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:minWidth="500dp"
+    android:minHeight="250dp"
+    android:orientation="vertical"
+    tools:context=".AddActivity">
+
+    <TextView
+        android:id="@+id/textView"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/white_blue"
+        android:text="@string/card_front"
+        android:textSize="20sp" />
+
+    <EditText
+        android:id="@+id/etxtQuestion"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ems="10"
+        android:gravity="bottom|left"
+        android:inputType="textMultiLine"
+        android:isScrollContainer="true"
+        android:lines="10"
+        android:minLines="1"
+        android:textSize="20sp" />
+
+    <TextView
+        android:id="@+id/textView2"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/white_blue"
+        android:text="@string/card_back"
+        android:textSize="20sp" />
+
+    <EditText
+        android:id="@+id/etxtAnswer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:ems="10"
+        android:gravity="left"
+        android:inputType="textMultiLine"
+        android:isScrollContainer="true"
+        android:lines="10"
+        android:minLines="1"
+        android:nestedScrollingEnabled="true"
+        android:textSize="20sp" />
+
+    <Button
+        android:id="@+id/btnAdd"
+        style="@style/AppButtonStyle"
+        android:layout_width="213dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:text="@string/btnAddCard"
+        android:textSize="20sp" />
+
+</LinearLayout>

@@ -1,0 +1,27 @@
+<resources>
+    <string name="app_name">Project Flashcard</string>
+    <string name="manage_decks">Manage Decks</string>
+    <string name="about">About</string>
+    <string name="user_title">Deck Title:</string>
+    <string name="card_front">Front of Card:</string>
+    <string name="card_back">Back of Card</string>
+    <string name="title_text">name your deck</string>
+    <string name="create_deck">create a new deck</string>
+    <string name="save">Save Deck</string>
+    <string name="cancel">Cancel</string>
+    <string name="btnAdd">Build a New Deck</string>
+    <string name="btnRemove">Remove A Deck</string>
+    <string name="edit_deck">Edit Deck</string>
+    <string name="delete_deck">Delete Deck</string>
+    <string name="btnPrevious">Previous</string>
+    <string name="btnNext">Next</string>
+    <string name="btnQuit">Quit</string>
+    <string name="front">Front of Card:</string>
+    <string name="back">Back of Card:</string>
+    <string name="btnAddCard">Add Card</string>
+    <string name="no_decks_created_yet">No Decks Created Yet</string>
+    <string name="settings">Settings</string>
+    <string name="perside">Number of Seconds per Side: </string>
+    <string name="shuffle">Shuffle Deck: </string>
+    <string name="loop">Loop Playthrough: </string>
+</resources>
