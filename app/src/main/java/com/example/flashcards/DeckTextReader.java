@@ -15,7 +15,7 @@ import java.nio.charset.StandardCharsets;
  * The caller owns and closes the stream.
  */
 public final class DeckTextReader {
-    public static final int MAX_BYTES = 1_048_576;
+    public static final int MAX_BYTES = 262_144;
 
     private DeckTextReader() {}
 

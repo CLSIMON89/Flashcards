@@ -59,8 +59,10 @@ public class DeckTextReaderTest {
                 failureReason("Q\u0000A".getBytes(StandardCharsets.UTF_8), DeckTextReader.MAX_BYTES));
     }
 
+    // Play/Edit pass the whole Deck through an Intent; a 500 KB file overflowed the
+    // binder buffer on API 28, 250 KB did not. 256 KB keeps a 2x margin.
     @Test
-    public void maxBytesIsOneMebibyte() {
-        assertEquals(1_048_576, DeckTextReader.MAX_BYTES);
+    public void maxBytesIs256KiB() {
+        assertEquals(262_144, DeckTextReader.MAX_BYTES);
     }
 }
