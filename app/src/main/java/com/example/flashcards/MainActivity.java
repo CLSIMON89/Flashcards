@@ -3,10 +3,14 @@ package com.example.flashcards;
 import android.app.Activity;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.database.Cursor;
+import android.net.Uri;
 import android.os.Bundle;
+import android.provider.OpenableColumns;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.Button;
+import android.widget.Toast;
 
 import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultCallback;
@@ -22,6 +26,8 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -37,6 +43,8 @@ public class MainActivity extends AppCompatActivity {
     private final Gson gson = new Gson();
 
     private final boolean useTestDecks = false;
+
+    private static final int MAX_IMPORT_ERRORS_SHOWN = 20;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -76,11 +84,10 @@ public class MainActivity extends AppCompatActivity {
                             Deck newDeck = data == null ? null
                                     : IntentCompat.getSerializableExtra(data, "NEW_DECK", Deck.class);
                             if (newDeck != null) {
-                                deckList.add(newDeck);
-                                editor.putString("deckList", gson.toJson(deckList));
-                                editor.commit();
+                                addDeck(newDeck);
+                            } else {
+                                adapter.notifyDataSetChanged();
                             }
-                            adapter.notifyDataSetChanged();
                         }
 
                     }
@@ -96,6 +103,83 @@ public class MainActivity extends AppCompatActivity {
                 someActivityResultLauncher.launch(intent);
             }
         });
+
+        // Import a .txt deck chosen in the system file picker
+        ActivityResultLauncher<String[]> importLauncher = registerForActivityResult(
+                new ActivityResultContracts.OpenDocument(), this::importDeck);
+
+        Button btnImportDeck = findViewById(R.id.btnImportDeck);
+        btnImportDeck.setOnClickListener(v -> importLauncher.launch(new String[]{"text/plain"}));
+    }
+
+    // single save path for built and imported decks
+    private void addDeck(Deck deck) {
+        deckList.add(deck);
+        editor.putString("deckList", gson.toJson(deckList));
+        editor.commit();
+        adapter.notifyDataSetChanged();
+    }
+
+    private void importDeck(Uri uri) {
+        if (uri == null) {
+            return; // picker cancelled
+        }
+        String text;
+        try (InputStream in = getContentResolver().openInputStream(uri)) {
+            if (in == null) {
+                showImportError(getString(R.string.import_error_unreadable));
+                return;
+            }
+            text = DeckTextReader.read(in);
+        } catch (DeckImportException e) {
+            showImportError(getString(e.getReason() == DeckImportException.Reason.TOO_LARGE
+                    ? R.string.import_error_too_large : R.string.import_error_not_text));
+            return;
+        } catch (IOException | SecurityException e) {
+            showImportError(getString(R.string.import_error_unreadable));
+            return;
+        }
+
+        DeckTextParser.Result result = DeckTextParser.parse(
+                DeckTextParser.titleFromFileName(queryDisplayName(uri)), text);
+        if (!result.isOk()) {
+            List<String> errors = result.getErrors();
+            StringBuilder message = new StringBuilder();
+            int shown = Math.min(errors.size(), MAX_IMPORT_ERRORS_SHOWN);
+            for (int i = 0; i < shown; i++) {
+                message.append(errors.get(i)).append('\n');
+            }
+            if (errors.size() > shown) {
+                message.append(getString(R.string.import_more_errors, errors.size() - shown));
+            }
+            showImportError(message.toString().trim());
+            return;
+        }
+
+        Deck deck = result.getDeck();
+        addDeck(deck);
+        Toast.makeText(this, getResources().getQuantityString(R.plurals.import_success,
+                deck.getDeckSize(), deck.getTitle(), deck.getDeckSize()), Toast.LENGTH_LONG).show();
+    }
+
+    private String queryDisplayName(Uri uri) {
+        try (Cursor cursor = getContentResolver().query(uri,
+                new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+            if (cursor != null && cursor.moveToFirst()) {
+                return cursor.getString(0);
+            }
+        } catch (SecurityException | IllegalArgumentException e) {
+            // fall through to the fallback title
+        }
+        return null;
+    }
+
+    private void showImportError(String message) {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.import_failed_title)
+                .setMessage(message)
+                .setPositiveButton("OK", (dialog, which) -> dialog.dismiss())
+                .show();
     }
 
     private void fetchDecks(boolean useTestDecks){

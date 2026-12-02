@@ -9,7 +9,8 @@
     <string name="create_deck">create a new deck</string>
     <string name="save">Save Deck</string>
     <string name="cancel">Cancel</string>
-    <string name="btnAdd">Build a New Deck</string>
+    <string name="btnAdd">Build Deck</string>
+    <string name="btnImport">Import Deck</string>
     <string name="btnRemove">Remove A Deck</string>
     <string name="edit_deck">Edit Deck</string>
     <string name="delete_deck">Delete Deck</string>
@@ -24,4 +25,13 @@
     <string name="perside">Number of Seconds per Side: </string>
     <string name="shuffle">Shuffle Deck: </string>
     <string name="loop">Loop Playthrough: </string>
+    <string name="import_failed_title">Can\'t import deck</string>
+    <string name="import_error_too_large">This file is larger than 1 MB.</string>
+    <string name="import_error_not_text">This file isn\'t readable text (expected UTF-8).</string>
+    <string name="import_error_unreadable">Couldn\'t open this file.</string>
+    <string name="import_more_errors">…and %1$d more</string>
+    <plurals name="import_success">
+        <item quantity="one">Imported \"%1$s\" — %2$d card</item>
+        <item quantity="other">Imported \"%1$s\" — %2$d cards</item>
+    </plurals>
 </resources>

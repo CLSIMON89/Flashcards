@@ -93,11 +93,24 @@
         <Button
             android:id="@+id/btnCreateDeck"
             style="@style/AppButtonStyle"
-            android:layout_width="175dp"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_weight="1"
             android:layout_gravity="center"
             android:layout_margin="6dp"
             android:text="@string/btnAdd"
+            android:textSize="16sp"
+            android:theme="@style/Theme.Flashcards" />
+
+        <Button
+            android:id="@+id/btnImportDeck"
+            style="@style/AppButtonStyle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_gravity="center"
+            android:layout_margin="6dp"
+            android:text="@string/btnImport"
             android:textSize="16sp"
             android:theme="@style/Theme.Flashcards" />
 
