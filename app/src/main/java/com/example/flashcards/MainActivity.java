@@ -44,8 +44,6 @@ public class MainActivity extends AppCompatActivity {
     private SharedPreferences.Editor editor;
     private final Gson gson = new Gson();
 
-    private final boolean useTestDecks = false;
-
     private static final int MAX_IMPORT_ERRORS_SHOWN = 20;
     // file I/O stays off the main thread: a cloud provider can block while it downloads
     private final ExecutorService importExecutor = Executors.newSingleThreadExecutor();
@@ -76,7 +74,8 @@ public class MainActivity extends AppCompatActivity {
 
         Button btnCreateDeck = findViewById(R.id.btnCreateDeck);
 
-        fetchDecks(useTestDecks);
+        //first install, no saved decks yet so seed the joke decks
+        fetchDecks(!prefs.contains("deckList"));
 
         ActivityResultLauncher<Intent> someActivityResultLauncher = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(),
@@ -223,6 +222,8 @@ public class MainActivity extends AppCompatActivity {
 
         if(useTestDecks){
             deckList.addAll(generateTestDecks());
+            editor.putString("deckList", gson.toJson(deckList));
+            editor.commit();
         }
         else {
             //Load Prefs
