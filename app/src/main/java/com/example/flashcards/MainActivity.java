@@ -32,6 +32,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class MainActivity extends AppCompatActivity {
     private ArrayList<Deck> deckList;
@@ -45,6 +47,9 @@ public class MainActivity extends AppCompatActivity {
     private final boolean useTestDecks = false;
 
     private static final int MAX_IMPORT_ERRORS_SHOWN = 20;
+    // file I/O stays off the main thread: a cloud provider can block while it downloads
+    private final ExecutorService importExecutor = Executors.newSingleThreadExecutor();
+    private Button btnImportDeck;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -108,7 +113,7 @@ public class MainActivity extends AppCompatActivity {
         ActivityResultLauncher<String[]> importLauncher = registerForActivityResult(
                 new ActivityResultContracts.OpenDocument(), this::importDeck);
 
-        Button btnImportDeck = findViewById(R.id.btnImportDeck);
+        btnImportDeck = findViewById(R.id.btnImportDeck);
         btnImportDeck.setOnClickListener(v -> importLauncher.launch(new String[]{"text/plain"}));
     }
 
@@ -124,42 +129,74 @@ public class MainActivity extends AppCompatActivity {
         if (uri == null) {
             return; // picker cancelled
         }
+        btnImportDeck.setEnabled(false);
+        importExecutor.execute(() -> {
+            Deck deck = null;
+            String error;
+            try {
+                DeckTextParser.Result result = readDeck(uri);
+                if (result.isOk()) {
+                    deck = result.getDeck();
+                    error = null;
+                } else {
+                    error = formatImportErrors(result.getErrors());
+                }
+            } catch (DeckImportException e) {
+                error = getString(e.getReason() == DeckImportException.Reason.TOO_LARGE
+                        ? R.string.import_error_too_large : R.string.import_error_not_text);
+            } catch (IOException | RuntimeException e) {
+                // third-party providers throw assorted runtime exceptions
+                error = getString(R.string.import_error_unreadable);
+            }
+            final Deck imported = deck;
+            final String message = error;
+            runOnUiThread(() -> finishImport(imported, message));
+        });
+    }
+
+    // runs on importExecutor
+    private DeckTextParser.Result readDeck(Uri uri) throws IOException, DeckImportException {
         String text;
         try (InputStream in = getContentResolver().openInputStream(uri)) {
             if (in == null) {
-                showImportError(getString(R.string.import_error_unreadable));
-                return;
+                throw new IOException("provider returned no stream");
             }
             text = DeckTextReader.read(in);
-        } catch (DeckImportException e) {
-            showImportError(getString(e.getReason() == DeckImportException.Reason.TOO_LARGE
-                    ? R.string.import_error_too_large : R.string.import_error_not_text));
-            return;
-        } catch (IOException | SecurityException e) {
-            showImportError(getString(R.string.import_error_unreadable));
+        }
+        return DeckTextParser.parse(DeckTextParser.titleFromFileName(queryDisplayName(uri)), text);
+    }
+
+    private String formatImportErrors(List<String> errors) {
+        StringBuilder message = new StringBuilder();
+        int shown = Math.min(errors.size(), MAX_IMPORT_ERRORS_SHOWN);
+        for (int i = 0; i < shown; i++) {
+            message.append(errors.get(i)).append('\n');
+        }
+        if (errors.size() > shown) {
+            message.append(getString(R.string.import_more_errors, errors.size() - shown));
+        }
+        return message.toString().trim();
+    }
+
+    private void finishImport(Deck deck, String error) {
+        // a destroyed activity holds a stale deckList; saving it could drop newer decks
+        if (isFinishing() || isDestroyed()) {
             return;
         }
-
-        DeckTextParser.Result result = DeckTextParser.parse(
-                DeckTextParser.titleFromFileName(queryDisplayName(uri)), text);
-        if (!result.isOk()) {
-            List<String> errors = result.getErrors();
-            StringBuilder message = new StringBuilder();
-            int shown = Math.min(errors.size(), MAX_IMPORT_ERRORS_SHOWN);
-            for (int i = 0; i < shown; i++) {
-                message.append(errors.get(i)).append('\n');
-            }
-            if (errors.size() > shown) {
-                message.append(getString(R.string.import_more_errors, errors.size() - shown));
-            }
-            showImportError(message.toString().trim());
+        btnImportDeck.setEnabled(true);
+        if (error != null) {
+            showImportError(error);
             return;
         }
-
-        Deck deck = result.getDeck();
         addDeck(deck);
         Toast.makeText(this, getResources().getQuantityString(R.plurals.import_success,
                 deck.getDeckSize(), deck.getTitle(), deck.getDeckSize()), Toast.LENGTH_LONG).show();
+    }
+
+    @Override
+    protected void onDestroy() {
+        importExecutor.shutdown();
+        super.onDestroy();
     }
 
     private String queryDisplayName(Uri uri) {
@@ -168,7 +205,7 @@ public class MainActivity extends AppCompatActivity {
             if (cursor != null && cursor.moveToFirst()) {
                 return cursor.getString(0);
             }
-        } catch (SecurityException | IllegalArgumentException e) {
+        } catch (RuntimeException e) {
             // fall through to the fallback title
         }
         return null;
