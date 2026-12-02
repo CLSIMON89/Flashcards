@@ -1,6 +1,6 @@
 package com.example.flashcards;
 
-/** Why a file couldn't be read as deck text. The UI maps each reason to a message. */
+//display error on import failure with why
 public final class DeckImportException extends Exception {
     public enum Reason { TOO_LARGE, NOT_TEXT }
 

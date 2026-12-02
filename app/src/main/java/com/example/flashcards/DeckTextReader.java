@@ -8,12 +8,7 @@ import java.nio.charset.CharacterCodingException;
 import java.nio.charset.CharsetDecoder;
 import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
-
-/**
- * Reads an import file into a String: rejects files over MAX_BYTES (without
- * buffering past the limit) and anything that isn't valid UTF-8 text.
- * The caller owns and closes the stream.
- */
+//reads file, rejects too-large or non-text
 public final class DeckTextReader {
     public static final int MAX_BYTES = 262_144;
 

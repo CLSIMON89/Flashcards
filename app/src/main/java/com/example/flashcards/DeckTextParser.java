@@ -5,11 +5,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * Turns plain text into a Deck. Format: each card is two lines (front, then back),
- * and cards are separated by one or more blank lines. Plain Java so it can be
- * unit-tested without a device.
- */
+// allow import of txt file, card delimited by double line break, front/back by single line break
+
 public final class DeckTextParser {
     public static final String FALLBACK_TITLE = "Imported Deck";
 

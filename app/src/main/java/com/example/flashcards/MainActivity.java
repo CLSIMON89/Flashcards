@@ -109,7 +109,7 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        // Import a .txt deck chosen in the system file picker
+        // Import deck via the system file picker
         ActivityResultLauncher<String[]> importLauncher = registerForActivityResult(
                 new ActivityResultContracts.OpenDocument(), this::importDeck);
 
@@ -261,21 +261,7 @@ public class MainActivity extends AppCompatActivity {
                         "Mississippi"),
                 new Flashcard("Why is it hard to explain puns to kleptomaniacs?",
                         "Because they always take things literally")};
-
-        Flashcard[] knockknock = {
-                new Flashcard("Knock, Knock",
-                        "Who's there?"),
-                new Flashcard("Little old lady",
-                        "Little old lady who"),
-                new Flashcard("Oh wow, I didn't know you could yodel",
-                        "..."),
-                new Flashcard("Knock, Knock",
-                        "who's there?"),
-                new Flashcard("Aah...",
-                        "Aah who?"),
-                new Flashcard("Werewolves of London",
-                        "... i hate this...")};
-
+//not even a little sorry
         Flashcard[] chicken = {
                 new Flashcard("Why did the chicken cross the road?",
                         "Because the road betrayed the chicken, many years ago"),
@@ -288,7 +274,6 @@ public class MainActivity extends AppCompatActivity {
 
 
         testDecks.add(new Deck("One Liners",new ArrayList<>(Arrays.asList(oneliners))));
-        testDecks.add(new Deck("Knock Knock Jokes",new ArrayList<>(Arrays.asList(knockknock))));
         testDecks.add(new Deck("Chicken Jokes",new ArrayList<>(Arrays.asList(chicken))));
 
         return(testDecks);
