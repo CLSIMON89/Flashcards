@@ -131,23 +131,13 @@
         app:layout_constraintStart_toStartOf="parent">
 
         <ImageButton
-            android:id="@+id/btnPrevious"
+            android:id="@+id/btnPlay"
             style="@style/AppButtonStyle"
             android:layout_width="75dp"
             android:layout_height="50dp"
             android:layout_margin="5dp"
             android:background="@drawable/circle_button"
             android:src="@android:drawable/ic_media_play" />
-
-        <ImageButton
-            android:id="@+id/btnNext"
-            style="@style/AppButtonStyle"
-            android:layout_width="75dp"
-            android:layout_height="50dp"
-            android:layout_margin="5dp"
-            android:background="@drawable/circle_button"
-            android:backgroundTint="@color/light_blue"
-            android:src="@android:drawable/ic_media_pause" />
 
         <ImageButton
             android:id="@+id/btnQuit"

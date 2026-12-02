@@ -8,6 +8,8 @@ import android.annotation.SuppressLint;
 import android.app.Dialog;
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.DisplayMetrics;
 import android.view.MotionEvent;
 import android.view.View;
@@ -33,14 +35,20 @@ public class ViewDeckActivity extends AppCompatActivity {
     private TextView txtQuestionContents;
     private TextView txtAnswerContents;
     private TextView txtQuestionLabel;
-    private ImageButton btnBack;
-    private ImageButton btnForward;
+    private ImageButton btnPlay;
     private ImageButton btnCancel;
     private boolean isFront = true;
     private int currentCard = 0;
     private Deck myDeck = new Deck();
-    private float touchDownY = 0;
+    private float touchDownX = 0;
     private static final float SWIPE_THRESHOLD = 100;
+
+    //autoplay: each side stays up 2s + 0.5s per word, then flip / slide to next card
+    private final Handler autoHandler = new Handler(Looper.getMainLooper());
+    private final Runnable autoStep = this::autoStep;
+    private boolean playing = false;
+    private static final long FLIP_MS = 1000;  //matches front_animator duration
+    private static final long SLIDE_MS = 500;  //slide out + slide in
 
 
     @SuppressLint("ClickableViewAccessibility")
@@ -71,30 +79,19 @@ public class ViewDeckActivity extends AppCompatActivity {
             public boolean onTouch(View v, MotionEvent event) {
                 switch (event.getAction()) {
                     case MotionEvent.ACTION_DOWN:
-                        touchDownY = event.getRawY();
+                        touchDownX = event.getRawX();
                         break;
 
                     case MotionEvent.ACTION_UP:
-                        float dy = event.getRawY() - touchDownY;
-                        if (Math.abs(dy) > SWIPE_THRESHOLD) {
-                            //swipe up/down — navigate cards
-                            navigateCard(dy < 0);
+                        //touching the card takes over from autoplay
+                        stopAutoplay();
+                        float dx = event.getRawX() - touchDownX;
+                        if (Math.abs(dx) > SWIPE_THRESHOLD) {
+                            //swipe left = next, swipe right = previous
+                            navigateCard(dx < 0);
                         } else {
                             //tap — flip card
-                            boolean tapRight = event.getRawX() > getResources().getDisplayMetrics().widthPixels / 2f;
-                            AnimatorSet chosenFront = tapRight ? front_anim : front_anim_left;
-                            AnimatorSet chosenBack  = tapRight ? back_anim  : back_anim_left;
-                            if (isFront) {
-                                chosenFront.setTarget(cardFront);
-                                chosenBack.setTarget(cardBack);
-                                isFront = false;
-                            } else {
-                                chosenFront.setTarget(cardBack);
-                                chosenBack.setTarget(cardFront);
-                                isFront = true;
-                            }
-                            chosenFront.start();
-                            chosenBack.start();
+                            flipCard(event.getRawX() > getResources().getDisplayMetrics().widthPixels / 2f);
                         }
                         break;
                 }
@@ -107,8 +104,7 @@ public class ViewDeckActivity extends AppCompatActivity {
         txtAnswerContents = findViewById(R.id.txtAnswerContents);
         txtQuestionLabel = findViewById(R.id.txtQuestionLabel);
 
-        btnBack = findViewById(R.id.btnPrevious);
-        btnForward = findViewById(R.id.btnNext);
+        btnPlay = findViewById(R.id.btnPlay);
 
         txtQuestionContents.setText(myDeck.getFlashcards().get(currentCard).getFrontText());
         txtAnswerContents.setText(myDeck.getFlashcards().get(currentCard).getBackText());
@@ -120,16 +116,14 @@ public class ViewDeckActivity extends AppCompatActivity {
         back_anim_left = (AnimatorSet) AnimatorInflater.loadAnimator(getApplicationContext(),R.animator.back_animator_left);
 
 
-        btnBack.setOnClickListener(new View.OnClickListener() {
+        btnPlay.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                navigateCard(false);
-            }
-        });
-        btnForward.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                navigateCard(true);
+                if (playing) {
+                    stopAutoplay();
+                } else {
+                    startAutoplay();
+                }
             }
         });
 
@@ -144,18 +138,97 @@ public class ViewDeckActivity extends AppCompatActivity {
             }
         });
 
+        //keep autoplay going through a rotation
+        if (savedInstanceState != null && savedInstanceState.getBoolean("playing", false)) {
+            startAutoplay();
+        }
     }
 
+    private void flipCard(boolean toRight) {
+        AnimatorSet chosenFront = toRight ? front_anim : front_anim_left;
+        AnimatorSet chosenBack  = toRight ? back_anim  : back_anim_left;
+        if (isFront) {
+            chosenFront.setTarget(cardFront);
+            chosenBack.setTarget(cardBack);
+            isFront = false;
+        } else {
+            chosenFront.setTarget(cardBack);
+            chosenBack.setTarget(cardFront);
+            isFront = true;
+        }
+        chosenFront.start();
+        chosenBack.start();
+    }
+
+    //how long a side stays up: 2s + 0.5s per word
+    private long sideMillis(String text) {
+        String trimmed = text == null ? "" : text.trim();
+        int words = trimmed.isEmpty() ? 0 : trimmed.split("\\s+").length;
+        return 2000 + 500L * words;
+    }
+
+    private Flashcard card(int index) {
+        return myDeck.getFlashcards().get(index);
+    }
+
+    private void startAutoplay() {
+        playing = true;
+        btnPlay.setImageResource(android.R.drawable.ic_media_pause);
+        autoHandler.removeCallbacks(autoStep);
+        if (!isFront && currentCard == myDeck.getDeckSize() - 1) {
+            //finished the deck last time, start over from card 1
+            navigateCard(true);
+            autoHandler.postDelayed(autoStep, SLIDE_MS + sideMillis(card(0).getFrontText()));
+        } else {
+            Flashcard c = card(currentCard);
+            autoHandler.postDelayed(autoStep, sideMillis(isFront ? c.getFrontText() : c.getBackText()));
+        }
+    }
+
+    private void stopAutoplay() {
+        playing = false;
+        autoHandler.removeCallbacks(autoStep);
+        btnPlay.setImageResource(android.R.drawable.ic_media_play);
+    }
+
+    private void autoStep() {
+        if (isFront) {
+            flipCard(true);
+            autoHandler.postDelayed(autoStep, FLIP_MS + sideMillis(card(currentCard).getBackText()));
+        } else if (currentCard == myDeck.getDeckSize() - 1) {
+            //end of deck, stop on the last answer
+            stopAutoplay();
+        } else {
+            int next = currentCard + 1;
+            navigateCard(true);
+            autoHandler.postDelayed(autoStep, SLIDE_MS + sideMillis(card(next).getFrontText()));
+        }
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        //don't tick while off screen; playing flag stays so it resumes
+        autoHandler.removeCallbacks(autoStep);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (playing) {
+            startAutoplay();
+        }
+    }
 
     private void navigateCard(boolean forward) {
-        float screenHeight = getResources().getDisplayMetrics().heightPixels;
-        float slideOut = forward ? -screenHeight : screenHeight;
-        float slideIn  = forward ?  screenHeight : -screenHeight;
+        float screenWidth = getResources().getDisplayMetrics().widthPixels;
+        float slideOut = forward ? -screenWidth : screenWidth;
+        float slideIn  = forward ?  screenWidth : -screenWidth;
 
         View outgoing = isFront ? cardFront : cardBack;
 
         outgoing.animate()
-                .translationY(slideOut)
+                .translationX(slideOut)
                 .setDuration(250)
                 .setListener(new AnimatorListenerAdapter() {
                     @Override
@@ -178,13 +251,13 @@ public class ViewDeckActivity extends AppCompatActivity {
                         cardFront.setAlpha(1f);
                         cardBack.setRotationY(0);
                         cardBack.setAlpha(0f);
-                        cardBack.setTranslationY(0);
-                        outgoing.setTranslationY(0);
+                        cardBack.setTranslationX(0);
+                        outgoing.setTranslationX(0);
 
                         //position cardFront off the opposite side then slide in
-                        cardFront.setTranslationY(slideIn);
+                        cardFront.setTranslationX(slideIn);
                         cardFront.animate()
-                                .translationY(0)
+                                .translationX(0)
                                 .setDuration(250)
                                 .setListener(null)
                                 .start();
@@ -197,6 +270,7 @@ public class ViewDeckActivity extends AppCompatActivity {
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putInt("currentCard", currentCard);
+        outState.putBoolean("playing", playing);
     }
 
     //dialog pop up for about
